@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>⛳ Golf Stat Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --green-deep: #1a2e1a;
+    --green-mid: #2d4a2d;
+    --green-light: #4a7c4a;
+    --green-bright: #6ab04c;
+    --gold: #e8c84a;
+    --gold-dim: #b89a2a;
+    --red: #e05555;
+    --blue: #4a9ade;
+    --sand: #d4b896;
+    --white: #f0ede6;
+    --gray: #8a9a8a;
+    --bg: #111811;
+    --card: #1e2e1e;
+    --card2: #253525;
+    --border: #2d4a2d;
+    --text: #d8e8d8;
+    --muted: #6a8a6a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(74,124,74,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(106,176,76,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(180deg, #0d160d 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .logo span { color: var(--green-bright); }
+
+  .header-sub {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    margin-top: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active {
+    background: var(--green-mid);
+    border-color: var(--green-bright);
+    color: var(--white);
+  }
+
+  .tab-btn:hover:not(.active) {
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  /* MAIN CONTENT */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 16px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* VIEWS */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--white);
+  }
+
+  /* FORM ELEMENTS */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  input, select, textarea {
+    background: var(--green-deep);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    transition: border-color 0.2s;
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--green-bright);
+  }
+
+  input[type="number"] { font-family: 'DM Mono', monospace; }
+
+  select option { background: var(--green-deep); }
+
+  textarea { resize: vertical; min-height: 70px; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-primary {
+    background: var(--green-bright);
+    color: var(--green-deep);
+  }
+
+  .btn-primary:hover { background: #7cc85e; transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: var(--card2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover { border-color: var(--green-bright); }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--red);
+    border: 1px solid var(--red);
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .btn-danger:hover { background: rgba(224,85,85,0.1); }
+
+  .btn-full { width: 100%; }
+
+  .btn-sm { padding: 7px 14px; font-size: 12px; }
+
+  /* STAT GRID */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 12px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--green-bright);
+  }
+
+  .stat-card.red::before { background: var(--red); }
+  .stat-card.gold::before { background: var(--gold); }
+  .stat-card.blue::before { background: var(--blue); }
+  .stat-card.sand::before { background: var(--sand); }
+
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    line-height: 1;
+    color: var(--white);
+  }
+
+  .stat-value.small { font-size: 22px; }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* PERFORMANCE BARS */
+  .perf-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .perf-label {
+    font-size: 12px;
+    color: var(--text);
+    width: 130px;
+    flex-shrink: 0;
+  }
+
+  .perf-bar-bg {
+    flex: 1;
+    height: 8px;
+    background: var(--green-deep);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .perf-bar {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+
+  .perf-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--white);
+    width: 50px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ROUND LIST */
+  .round-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .round-item:hover { border-color: var(--green-bright); }
+
+  .round-score-badge {
+    background: var(--green-mid);
+    border: 1px solid var(--green-bright);
+    border-radius: 8px;
+    padding: 10px 14px;
+    text-align: center;
+    flex-shrink: 0;
+    min-width: 64px;
+  }
+
+  .round-score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--white);
+  }
+
+  .round-score-label {
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .round-info { flex: 1; }
+
+  .round-tournament {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--white);
+  }
+
+  .round-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .round-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+  }
+
+  .tag {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+
+  .tag-green { background: rgba(106,176,76,0.15); color: var(--green-bright); }
+  .tag-gold { background: rgba(232,200,74,0.15); color: var(--gold); }
+  .tag-red { background: rgba(224,85,85,0.15); color: var(--red); }
+  .tag-blue { background: rgba(74,154,222,0.15); color: var(--blue); }
+
+  /* HOLE-BY-HOLE TABLE */
+  .hole-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 3px;
+    font-size: 12px;
+  }
+
+  .hole-table th {
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 4px 6px;
+    font-weight: 500;
+  }
+
+  .hole-table td {
+    text-align: center;
+    padding: 8px 6px;
+    background: var(--green-deep);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .hole-table td:first-child { border-radius: 6px 0 0 6px; }
+  .hole-table td:last-child { border-radius: 0 6px 6px 0; }
+
+  .score-eagle { background: rgba(232,200,74,0.3) !important; color: var(--gold); font-weight: 700; }
+  .score-birdie { background: rgba(106,176,76,0.25) !important; color: var(--green-bright); font-weight: 600; }
+  .score-par { color: var(--text); }
+  .score-bogey { background: rgba(224,85,85,0.15) !important; color: var(--red); }
+  .score-double { background: rgba(224,85,85,0.3) !important; color: #ff8080; font-weight: 700; }
+  .score-worse { background: rgba(224,85,85,0.45) !important; color: #ffaaaa; font-weight: 700; }
+
+  /* HOLE INPUT GRID */
+  .hole-input-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+
+  .hole-input-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .hole-num {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+
+  .hole-input {
+    padding: 8px 4px !important;
+    text-align: center !important;
+    font-family: 'DM Mono', monospace !important;
+    font-size: 14px !important;
+  }
+
+  /* CHARTS / STRENGTH-WEAKNESS */
+  .sw-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .sw-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .sw-title {
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .sw-title.strong { color: var(--green-bright); }
+  .sw-title.weak { color: var(--red); }
+
+  .sw-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(45,74,45,0.5);
+    font-size: 13px;
+  }
+
+  .sw-item:last-child { border-bottom: none; }
+
+  .sw-item-label { color: var(--text); }
+  .sw-item-val { font-family: 'DM Mono', monospace; font-size: 12px; }
+  .sw-item-val.good { color: var(--green-bright); }
+  .sw-item-val.bad { color: var(--red); }
+
+  /* TREND INDICATOR */
+  .trend {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    gap: 2px;
+  }
+  .trend.up { color: var(--green-bright); }
+  .trend.down { color: var(--red); }
+  .trend.flat { color: var(--muted); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--muted);
+  }
+
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-text { font-size: 14px; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 1000;
+    overflow-y: auto;
+    padding: 20px 16px;
+  }
+
+  .modal-overlay.open { display: flex; align-items: flex-start; justify-content: center; }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    width: 100%;
+    max-width: 600px;
+    margin: auto;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--white);
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 22px;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+  }
+
+  .close-btn:hover { color: var(--text); }
+
+  /* SCORECARD SECTION DIVIDER */
+  .sc-divider {
+    text-align: center;
+    padding: 6px 0;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin: 10px 0;
+  }
+
+  /* SCROLLABLE TABLE WRAPPER */
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  /* DONUT-STYLE CIRCLE */
+  .circle-stat {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 3px solid var(--green-bright);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--white);
+    margin: 0 auto;
+    display: block;
+    text-align: center;
+    line-height: 58px;
+  }
+
+  /* SCORING DISTRIBUTION */
+  .dist-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .dist-label { font-size: 12px; color: var(--text); width: 70px; flex-shrink: 0; }
+  .dist-fill { height: 16px; border-radius: 4px; min-width: 3px; transition: width 0.5s; }
+  .dist-count { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); }
+
+  /* RESPONSIVE */
+  @media (max-width: 480px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .sw-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.full { grid-column: 1; }
+    .hole-input-grid { grid-template-columns: repeat(9, 1fr); gap: 3px; }
+    .hole-input { font-size: 13px !important; }
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--green-bright);
+    color: var(--green-deep);
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 13px;
+    z-index: 9999;
+    transition: transform 0.3s ease;
+    pointer-events: none;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* FAB */
+  .fab {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--green-bright);
+    color: var(--green-deep);
+    font-size: 26px;
+    border: none;
+    cursor: pointer;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 20px rgba(106,176,76,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .fab:hover { transform: scale(1.05); box-shadow: 0 6px 24px rgba(106,176,76,0.5); }
+
+  /* PUTTING DRILL */
+  .putting-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .handicap-badge {
+    background: var(--gold);
+    color: var(--green-deep);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+  }
+
+  .par-input-row {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="logo">⛳ GOLF<span>STATS</span></div>
+      <div class="header-sub">Tournament Performance Tracker</div>
+    </div>
+    <div id="handicapBadge" class="handicap-badge" style="display:none"></div>
+  </div>
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="showView('dashboard')">📊 Dashboard</button>
+    <button class="tab-btn" onclick="showView('rounds')">🏌️ Rounds</button>
+    <button class="tab-btn" onclick="showView('analysis')">📈 Analysis</button>
+    <button class="tab-btn" onclick="showView('settings')">⚙️ Settings</button>
+  </nav>
+</header>
+
+<main>
+  <!-- DASHBOARD -->
+  <div class="view active" id="view-dashboard">
+    <div id="dashContent"></div>
+  </div>
+
+  <!-- ROUNDS -->
+  <div class="view" id="view-rounds">
+    <div class="section-title">Round History</div>
+    <div id="roundsList"></div>
+  </div>
+
+  <!-- ANALYSIS -->
+  <div class="view" id="view-analysis">
+    <div id="analysisContent"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="view" id="view-settings">
+    <div class="section-title">Settings</div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px">Player Profile</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Player Name</label>
+          <input type="text" id="settingName" placeholder="Your Name">
+        </div>
+        <div class="form-group">
+          <label>Handicap Index</label>
+          <input type="number" id="settingHandicap" placeholder="e.g. 12.4" step="0.1">
+        </div>
+        <div class="form-group">
+          <label>Home Course</label>
+          <input type="text" id="settingCourse" placeholder="Course Name">
+        </div>
+        <div class="form-group">
+          <label>Default Holes</label>
+          <select id="settingHoles">
+            <option value="18">18 Holes</option>
+            <option value="9">9 Holes</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:12px" onclick="saveSettings()">Save Profile</button>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="card-title" style="margin-bottom:14px">Data Management</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-secondary" onclick="exportData()">📤 Export JSON</button>
+        <button class="btn btn-secondary" onclick="importFileClick()">📥 Import JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      </div>
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+        <button class="btn btn-danger" onclick="confirmClearData()">🗑 Clear All Data</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- FAB -->
+<button class="fab" onclick="openAddRound()" title="Log Round">+</button>
+
+<!-- ADD ROUND MODAL -->
+<div class="modal-overlay" id="addRoundModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">LOG ROUND</div>
+      <button class="close-btn" onclick="closeModal('addRoundModal')">✕</button>
+    </div>
+
+    <input type="hidden" id="editRoundId">
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Tournament / Course</label>
+        <input type="text" id="rTournament" placeholder="Course or event name">
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="rDate">
+      </div>
+      <div class="form-group">
+        <label>Round #</label>
+        <select id="rRound">
+          <option value="1">Round 1</option>
+          <option value="2">Round 2</option>
+          <option value="3">Round 3</option>
+          <option value="4">Round 4</option>
+          <option value="Practice">Practice</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Holes Played</label>
+        <select id="rHoles" onchange="updateHoleInputs()">
+          <option value="18">18 Holes</option>
+          <option value="9">9 Holes (Front)</option>
+          <option value="9back">9 Holes (Back)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tee Color</label>
+        <select id="rTee">
+          <option value="Black">Black</option>
+          <option value="Blue" selected>Blue</option>
+          <option value="White">White</option>
+          <option value="Gold">Gold</option>
+          <option value="Red">Red</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Course Rating</label>
+        <input type="number" id="rRating" placeholder="e.g. 72.1" step="0.1">
+      </div>
+      <div class="form-group">
+        <label>Slope Rating</label>
+        <input type="number" id="rSlope" placeholder="e.g. 131">
+      </div>
+      <div class="form-group">
+        <label>Weather</label>
+        <select id="rWeather">
+          <option value="Sunny">☀️ Sunny</option>
+          <option value="Partly Cloudy">⛅ Partly Cloudy</option>
+          <option value="Overcast">☁️ Overcast</option>
+          <option value="Windy">🌬️ Windy</option>
+          <option value="Rainy">🌧️ Rainy</option>
+          <option value="Cold">🥶 Cold</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- HOLE-BY-HOLE SCORECARD -->
+    <div class="sc-divider">SCORECARD — PAR PER HOLE</div>
+    <div id="parInputSection"></div>
+
+    <div class="sc-divider">SCORECARD — YOUR SCORE</div>
+    <div id="holeInputSection"></div>
+
+    <!-- STATS SECTION -->
+    <div class="sc-divider">ROUND STATS</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Fairways Hit</label>
+        <input type="number" id="rFairways" placeholder="e.g. 9" min="0">
+      </div>
+      <div class="form-group">
+        <label>Fairways Possible</label>
+        <input type="number" id="rFairwaysPoss" placeholder="e.g. 14" min="0">
+      </div>
+      <div class="form-group">
+        <label>GIR (Greens in Reg)</label>
+        <input type="number" id="rGIR" placeholder="e.g. 10" min="0">
+      </div>
+      <div class="form-group">
+        <label>GIR Possible</label>
+        <input type="number" id="rGIRPoss" placeholder="18" min="0">
+      </div>
+      <div class="form-group">
+        <label>Total Putts</label>
+        <input type="number" id="rPutts" placeholder="e.g. 32" min="0">
+      </div>
+      <div class="form-group">
+        <label>3-Putts</label>
+        <input type="number" id="r3Putts" placeholder="e.g. 2" min="0">
+      </div>
+      <div class="form-group">
+        <label>Up-and-Downs Made</label>
+        <input type="number" id="rUD" placeholder="e.g. 4" min="0">
+      </div>
+      <div class="form-group">
+        <label>Up-and-Down Attempts</label>
+        <input type="number" id="rUDAttempts" placeholder="e.g. 7" min="0">
+      </div>
+      <div class="form-group">
+        <label>Sand Saves Made</label>
+        <input type="number" id="rSand" placeholder="e.g. 2" min="0">
+      </div>
+      <div class="form-group">
+        <label>Sand Attempts</label>
+        <input type="number" id="rSandAttempts" placeholder="e.g. 3" min="0">
+      </div>
+      <div class="form-group">
+        <label>Penalties</label>
+        <input type="number" id="rPenalties" placeholder="e.g. 1" min="0">
+      </div>
+      <div class="form-group">
+        <label>Driving Distance (avg yds)</label>
+        <input type="number" id="rDriveDist" placeholder="e.g. 265" min="0">
+      </div>
+    </div>
+
+    <div class="form-group full" style="margin-top:10px">
+      <label>Notes</label>
+      <textarea id="rNotes" placeholder="Key takeaways, what worked, what didn't..."></textarea>
+    </div>
+
+    <button class="btn btn-primary btn-full" style="margin-top:16px" onclick="saveRound()">💾 Save Round</button>
+  </div>
+</div>
+
+<!-- VIEW ROUND MODAL -->
+<div class="modal-overlay" id="viewRoundModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">ROUND DETAIL</div>
+      <button class="close-btn" onclick="closeModal('viewRoundModal')">✕</button>
+    </div>
+    <div id="viewRoundContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== DATA LAYER ====================
+const DB_KEY = 'golfStats_v2';
+const SETTINGS_KEY = 'golfSettings_v2';
+
+function loadData() {
+  try { return JSON.parse(localStorage.getItem(DB_KEY)) || []; }
+  catch(e) { return []; }
+}
+
+function saveData(rounds) {
+  localStorage.setItem(DB_KEY, JSON.stringify(rounds));
+}
+
+function loadSettings() {
+  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; }
+  catch(e) { return {}; }
+}
+
+function saveSettingsData(s) {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+}
+
+// ==================== UI STATE ====================
+let currentView = 'dashboard';
+
+function showView(v) {
+  currentView = v;
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  const btns = document.querySelectorAll('.tab-btn');
+  const idx = ['dashboard','rounds','analysis','settings'].indexOf(v);
+  if(btns[idx]) btns[idx].classList.add('active');
+  renderView(v);
+}
+
+function renderView(v) {
+  if(v === 'dashboard') renderDashboard();
+  else if(v === 'rounds') renderRounds();
+  else if(v === 'analysis') renderAnalysis();
+  else if(v === 'settings') loadSettingsForm();
+}
+
+// ==================== TOAST ====================
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ==================== MODAL ====================
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function openAddRound() {
+  document.getElementById('modalTitle').textContent = 'LOG ROUND';
+  document.getElementById('editRoundId').value = '';
+  clearRoundForm();
+  document.getElementById('addRoundModal').classList.add('open');
+  updateHoleInputs();
+}
+
+function clearRoundForm() {
+  ['rTournament','rDate','rRating','rSlope','rFairways','rFairwaysPoss',
+   'rGIR','rGIRPoss','rPutts','r3Putts','rUD','rUDAttempts',
+   'rSand','rSandAttempts','rPenalties','rDriveDist','rNotes'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.value = '';
+  });
+  document.getElementById('rDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('rRound').value = '1';
+  document.getElementById('rHoles').value = '18';
+  document.getElementById('rTee').value = 'Blue';
+  document.getElementById('rWeather').value = 'Sunny';
+}
+
+// ==================== HOLE INPUTS ====================
+function updateHoleInputs() {
+  const holesSel = document.getElementById('rHoles').value;
+  const count = (holesSel === '18') ? 18 : 9;
+  const startHole = (holesSel === '9back') ? 10 : 1;
+
+  // Par inputs
+  let parHTML = '<div class="hole-input-grid">';
+  for(let i = 0; i < count; i++) {
+    const h = startHole + i;
+    parHTML += `<div class="hole-input-wrapper">
+      <span class="hole-num">H${h}</span>
+      <input class="hole-input" type="number" id="par_${h}" min="3" max="5" value="4" placeholder="${h}">
+    </div>`;
+  }
+  parHTML += '</div>';
+  document.getElementById('parInputSection').innerHTML = parHTML;
+
+  // Score inputs
+  let scoreHTML = '<div class="hole-input-grid">';
+  for(let i = 0; i < count; i++) {
+    const h = startHole + i;
+    scoreHTML += `<div class="hole-input-wrapper">
+      <span class="hole-num">H${h}</span>
+      <input class="hole-input" type="number" id="score_${h}" min="1" max="15" placeholder="${h}" oninput="colorHoleInput(this, ${h})">
+    </div>`;
+  }
+  scoreHTML += '</div>';
+  document.getElementById('holeInputSection').innerHTML = scoreHTML;
+
+  // Set defaults for GIR possible
+  document.getElementById('rGIRPoss').value = count;
+}
+
+function colorHoleInput(el, h) {
+  const par = parseInt(document.getElementById('par_' + h)?.value) || 4;
+  const score = parseInt(el.value);
+  const diff = score - par;
+  el.style.color = diff <= -2 ? 'var(--gold)' : diff === -1 ? 'var(--green-bright)' : diff === 0 ? 'var(--text)' : diff === 1 ? 'var(--red)' : 'var(--red)';
+}
+
+// ==================== SAVE ROUND ====================
+function saveRound() {
+  const holesSel = document.getElementById('rHoles').value;
+  const count = holesSel === '18' ? 18 : 9;
+  const startHole = holesSel === '9back' ? 10 : 1;
+
+  const holes = [];
+  let totalScore = 0;
+  let totalPar = 0;
+  for(let i = 0; i < count; i++) {
+    const h = startHole + i;
+    const par = parseInt(document.getElementById('par_' + h)?.value) || 4;
+    const score = parseInt(document.getElementById('score_' + h)?.value) || 0;
+    holes.push({ hole: h, par, score });
+    totalScore += score;
+    totalPar += par;
+  }
+
+  const tournament = document.getElementById('rTournament').value.trim();
+  if(!tournament) { toast('⚠️ Please enter a tournament/course name'); return; }
+
+  const gv = n => { const v = parseInt(document.getElementById(n)?.value); return isNaN(v) ? null : v; };
+  const gf = n => { const v = parseFloat(document.getElementById(n)?.value); return isNaN(v) ? null : v; };
+
+  const round = {
+    id: document.getElementById('editRoundId').value || Date.now().toString(),
+    tournament,
+    date: document.getElementById('rDate').value,
+    roundNum: document.getElementById('rRound').value,
+    holes: holesSel,
+    tee: document.getElementById('rTee').value,
+    rating: gf('rRating'),
+    slope: gv('rSlope'),
+    weather: document.getElementById('rWeather').value,
+    scorecard: holes,
+    totalScore: totalScore || null,
+    totalPar: totalPar || null,
+    fairways: gv('rFairways'),
+    fairwaysPoss: gv('rFairwaysPoss'),
+    gir: gv('rGIR'),
+    girPoss: gv('rGIRPoss'),
+    putts: gv('rPutts'),
+    threePutts: gv('r3Putts'),
+    upDown: gv('rUD'),
+    upDownAttempts: gv('rUDAttempts'),
+    sand: gv('rSand'),
+    sandAttempts: gv('rSandAttempts'),
+    penalties: gv('rPenalties'),
+    driveDist: gv('rDriveDist'),
+    notes: document.getElementById('rNotes').value.trim()
+  };
+
+  let rounds = loadData();
+  const existIdx = rounds.findIndex(r => r.id === round.id);
+  if(existIdx >= 0) rounds[existIdx] = round;
+  else rounds.unshift(round);
+  saveData(rounds);
+
+  closeModal('addRoundModal');
+  toast('✅ Round saved!');
+  renderView(currentView);
+}
+
+// ==================== CALCULATIONS ====================
+function calcStats(rounds) {
+  if(!rounds.length) return null;
+
+  const withScore = rounds.filter(r => r.totalScore && r.totalPar);
+  const avgScore = withScore.length ? withScore.reduce((a,r) => a + r.totalScore, 0) / withScore.length : null;
+  const avgToPar = withScore.length ? withScore.reduce((a,r) => a + (r.totalScore - r.totalPar), 0) / withScore.length : null;
+  const bestScore = withScore.length ? Math.min(...withScore.map(r => r.totalScore - r.totalPar)) : null;
+
+  const fwRounds = rounds.filter(r => r.fairways != null && r.fairwaysPoss);
+  const fwPct = fwRounds.length ? fwRounds.reduce((a,r) => a + r.fairways/r.fairwaysPoss, 0) / fwRounds.length * 100 : null;
+
+  const girRounds = rounds.filter(r => r.gir != null && r.girPoss);
+  const girPct = girRounds.length ? girRounds.reduce((a,r) => a + r.gir/r.girPoss, 0) / girRounds.length * 100 : null;
+
+  const puttRounds = rounds.filter(r => r.putts != null);
+  const avgPutts = puttRounds.length ? puttRounds.reduce((a,r) => a + r.putts, 0) / puttRounds.length : null;
+
+  const threePuttRounds = rounds.filter(r => r.threePutts != null);
+  const avg3Putts = threePuttRounds.length ? threePuttRounds.reduce((a,r) => a + r.threePutts, 0) / threePuttRounds.length : null;
+
+  const udRounds = rounds.filter(r => r.upDown != null && r.upDownAttempts);
+  const udPct = udRounds.length ? udRounds.reduce((a,r) => a + r.upDown/r.upDownAttempts, 0) / udRounds.length * 100 : null;
+
+  const sandRounds = rounds.filter(r => r.sand != null && r.sandAttempts);
+  const sandPct = sandRounds.length ? sandRounds.reduce((a,r) => a + r.sand/r.sandAttempts, 0) / sandRounds.length * 100 : null;
+
+  const driveRounds = rounds.filter(r => r.driveDist != null);
+  const avgDrive = driveRounds.length ? driveRounds.reduce((a,r) => a + r.driveDist, 0) / driveRounds.length : null;
+
+  const penRounds = rounds.filter(r => r.penalties != null);
+  const avgPenalties = penRounds.length ? penRounds.reduce((a,r) => a + r.penalties, 0) / penRounds.length : null;
+
+  // Scoring distribution from scorecards
+  let eagles=0, birdies=0, pars=0, bogeys=0, doubles=0, worse=0;
+  rounds.forEach(r => {
+    (r.scorecard||[]).forEach(h => {
+      if(!h.score || !h.par) return;
+      const d = h.score - h.par;
+      if(d <= -2) eagles++;
+      else if(d === -1) birdies++;
+      else if(d === 0) pars++;
+      else if(d === 1) bogeys++;
+      else if(d === 2) doubles++;
+      else worse++;
+    });
+  });
+  const totalHoles = eagles+birdies+pars+bogeys+doubles+worse;
+
+  return {
+    rounds: rounds.length, avgScore, avgToPar, bestScore,
+    fwPct, girPct, avgPutts, avg3Putts, udPct, sandPct, avgDrive, avgPenalties,
+    eagles, birdies, pars, bogeys, doubles, worse, totalHoles
+  };
+}
+
+function getScoreClass(diff) {
+  if(diff <= -2) return 'score-eagle';
+  if(diff === -1) return 'score-birdie';
+  if(diff === 0) return 'score-par';
+  if(diff === 1) return 'score-bogey';
+  if(diff === 2) return 'score-double';
+  return 'score-worse';
+}
+
+function fmt(n, dec=1) {
+  if(n == null) return '—';
+  return typeof n === 'number' ? n.toFixed(dec) : n;
+}
+
+function fmtToPar(n) {
+  if(n == null) return '—';
+  const v = parseFloat(n.toFixed(1));
+  if(v > 0) return '+' + v;
+  if(v < 0) return v.toString();
+  return 'E';
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard() {
+  const rounds = loadData();
+  const settings = loadSettings();
+  const s = calcStats(rounds);
+
+  if(settings.handicap) {
+    const hBadge = document.getElementById('handicapBadge');
+    hBadge.textContent = 'HCP ' + settings.handicap;
+    hBadge.style.display = '';
+  }
+
+  if(!rounds.length) {
+    document.getElementById('dashContent').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">⛳</div>
+        <div class="empty-text" style="color:var(--white);font-size:18px;font-weight:600;margin-bottom:6px">
+          ${settings.name ? 'Welcome, ' + settings.name + '!' : 'Welcome!'}
+        </div>
+        <div class="empty-text">Tap the <strong style="color:var(--green-bright)">+</strong> button to log your first round</div>
+      </div>`;
+    return;
+  }
+
+  const recent = rounds.slice(0, 5);
+  const recentStats = calcStats(recent);
+
+  let html = '';
+
+  // Top KPIs
+  html += `<div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-value">${s.rounds}</div>
+      <div class="stat-label">Rounds Logged</div>
+    </div>
+    <div class="stat-card ${s.avgToPar <= 0 ? '' : 'red'}">
+      <div class="stat-value">${fmtToPar(s.avgToPar)}</div>
+      <div class="stat-label">Avg Score to Par</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-value">${fmtToPar(s.bestScore)}</div>
+      <div class="stat-label">Best Round</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-value small">${fmt(s.avgPutts, 1)}</div>
+      <div class="stat-label">Avg Putts</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value small">${s.fwPct != null ? fmt(s.fwPct,0)+'%' : '—'}</div>
+      <div class="stat-label">Fairways Hit</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value small">${s.girPct != null ? fmt(s.girPct,0)+'%' : '—'}</div>
+      <div class="stat-label">GIR %</div>
+    </div>
+  </div>`;
+
+  // Scoring Distribution
+  if(s.totalHoles > 0) {
+    const pct = n => Math.round(n/s.totalHoles*100);
+    html += `<div class="section-title">Scoring Distribution</div>
+    <div class="card">
+      <div class="dist-bar"><span class="dist-label" style="color:var(--gold)">Eagle or Better</span><div class="perf-bar-bg"><div class="dist-fill" style="width:${pct(s.eagles)}%;background:var(--gold)"></div></div><span class="dist-count">${s.eagles} (${pct(s.eagles)}%)</span></div>
+      <div class="dist-bar"><span class="dist-label" style="color:var(--green-bright)">Birdie</span><div class="perf-bar-bg"><div class="dist-fill" style="width:${pct(s.birdies)}%;background:var(--green-bright)"></div></div><span class="dist-count">${s.birdies} (${pct(s.birdies)}%)</span></div>
+      <div class="dist-bar"><span class="dist-label" style="color:var(--text)">Par</span><div class="perf-bar-bg"><div class="dist-fill" style="width:${pct(s.pars)}%;background:var(--muted)"></div></div><span class="dist-count">${s.pars} (${pct(s.pars)}%)</span></div>
+      <div class="dist-bar"><span class="dist-label" style="color:var(--red)">Bogey</span><div class="perf-bar-bg"><div class="dist-fill" style="width:${pct(s.bogeys)}%;background:var(--red)"></div></div><span class="dist-count">${s.bogeys} (${pct(s.bogeys)}%)</span></div>
+      <div class="dist-bar"><span class="dist-label" style="color:#ff8080">Double+</span><div class="perf-bar-bg"><div class="dist-fill" style="width:${pct(s.doubles+s.worse)}%;background:#ff4444"></div></div><span class="dist-count">${s.doubles+s.worse} (${pct(s.doubles+s.worse)}%)</span></div>
+    </div>`;
+  }
+
+  // Recent Rounds
+  html += `<div class="section-title">Recent Rounds</div>`;
+  recent.forEach(r => {
+    const toPar = (r.totalScore && r.totalPar) ? r.totalScore - r.totalPar : null;
+    html += `<div class="round-item" onclick="viewRound('${r.id}')">
+      <div class="round-score-badge">
+        <div class="round-score">${r.totalScore || '—'}</div>
+        <div class="round-score-label">${toPar != null ? fmtToPar(toPar) : 'Score'}</div>
+      </div>
+      <div class="round-info">
+        <div class="round-tournament">${r.tournament}</div>
+        <div class="round-meta">${r.date} · Round ${r.roundNum} · ${r.holes === '18' ? '18 holes' : '9 holes'} · ${r.tee} tees</div>
+        <div class="round-tags">
+          ${r.fairways != null && r.fairwaysPoss ? `<span class="tag tag-green">FW: ${r.fairways}/${r.fairwaysPoss}</span>` : ''}
+          ${r.gir != null && r.girPoss ? `<span class="tag tag-blue">GIR: ${r.gir}/${r.girPoss}</span>` : ''}
+          ${r.putts != null ? `<span class="tag tag-gold">Putts: ${r.putts}</span>` : ''}
+          ${r.penalties ? `<span class="tag tag-red">Pen: ${r.penalties}</span>` : ''}
+        </div>
+      </div>
+    </div>`;
+  });
+
+  document.getElementById('dashContent').innerHTML = html;
+}
+
+// ==================== ROUNDS LIST ====================
+function renderRounds() {
+  const rounds = loadData();
+  const el = document.getElementById('roundsList');
+
+  if(!rounds.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No rounds logged yet. Tap + to add one.</div></div>`;
+    return;
+  }
+
+  let html = '';
+  rounds.forEach(r => {
+    const toPar = (r.totalScore && r.totalPar) ? r.totalScore - r.totalPar : null;
+    html += `<div class="round-item" onclick="viewRound('${r.id}')">
+      <div class="round-score-badge">
+        <div class="round-score">${r.totalScore || '—'}</div>
+        <div class="round-score-label">${toPar != null ? fmtToPar(toPar) : 'Score'}</div>
+      </div>
+      <div class="round-info">
+        <div class="round-tournament">${r.tournament}</div>
+        <div class="round-meta">${r.date} · Round ${r.roundNum} · ${r.holes === '18' ? '18 holes' : '9 holes'} · ${r.tee} tees · ${r.weather}</div>
+        <div class="round-tags">
+          ${r.fairways != null && r.fairwaysPoss ? `<span class="tag tag-green">FW: ${r.fairways}/${r.fairwaysPoss}</span>` : ''}
+          ${r.gir != null && r.girPoss ? `<span class="tag tag-blue">GIR: ${r.gir}/${r.girPoss}</span>` : ''}
+          ${r.putts != null ? `<span class="tag tag-gold">Putts: ${r.putts}</span>` : ''}
+          ${r.driveDist ? `<span class="tag tag-green">Drive: ${r.driveDist}yds</span>` : ''}
+          ${r.penalties ? `<span class="tag tag-red">Pen: ${r.penalties}</span>` : ''}
+        </div>
+      </div>
+    </div>`;
+  });
+
+  el.innerHTML = html;
+}
+
+// ==================== VIEW ROUND DETAIL ====================
+function viewRound(id) {
+  const rounds = loadData();
+  const r = rounds.find(x => x.id === id);
+  if(!r) return;
+
+  const toPar = (r.totalScore && r.totalPar) ? r.totalScore - r.totalPar : null;
+
+  let html = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+      <div>
+        <div style="font-size:20px;font-weight:700;color:var(--white)">${r.tournament}</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px">${r.date} · Round ${r.roundNum} · ${r.tee} tees · ${r.weather}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:42px;line-height:1;color:var(--white)">${r.totalScore || '—'}</div>
+        <div style="font-size:14px;color:${toPar > 0 ? 'var(--red)' : toPar < 0 ? 'var(--green-bright)' : 'var(--text)'};font-weight:600">${toPar != null ? fmtToPar(toPar) : ''}</div>
+      </div>
+    </div>`;
+
+  // Scorecard
+  if(r.scorecard && r.scorecard.length > 0) {
+    const front = r.scorecard.filter(h => h.hole <= 9);
+    const back = r.scorecard.filter(h => h.hole >= 10);
+
+    const renderNine = (holes, label) => {
+      if(!holes.length) return '';
+      const totalPar = holes.reduce((a,h) => a + (h.par||0), 0);
+      const totalScore = holes.reduce((a,h) => a + (h.score||0), 0);
+      let t = `<div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:10px 0 6px">${label}</div>
+        <div class="table-scroll"><table class="hole-table">
+        <thead><tr><th>Hole</th>${holes.map(h=>`<th>${h.hole}</th>`).join('')}<th>TOT</th></tr>
+        <tr><th>Par</th>${holes.map(h=>`<th>${h.par}</th>`).join('')}<th>${totalPar}</th></tr></thead>
+        <tbody><tr><td style="color:var(--muted);font-size:11px">Score</td>`;
+      holes.forEach(h => {
+        const d = h.score && h.par ? h.score - h.par : null;
+        const cls = d != null ? getScoreClass(d) : '';
+        t += `<td class="${cls}">${h.score || '—'}</td>`;
+      });
+      t += `<td style="font-weight:700;color:var(--white)">${totalScore || '—'}</td></tr></tbody></table></div>`;
+      return t;
+    };
+
+    html += `<div class="card">
+      <div class="card-title">Scorecard</div>
+      ${renderNine(front, 'Front Nine')}
+      ${renderNine(back, 'Back Nine')}
+    </div>`;
+  }
+
+  // Stats
+  const stats = [
+    ['Fairways Hit', r.fairways != null && r.fairwaysPoss ? `${r.fairways}/${r.fairwaysPoss} (${Math.round(r.fairways/r.fairwaysPoss*100)}%)` : null],
+    ['Greens in Regulation', r.gir != null && r.girPoss ? `${r.gir}/${r.girPoss} (${Math.round(r.gir/r.girPoss*100)}%)` : null],
+    ['Total Putts', r.putts],
+    ['3-Putts', r.threePutts],
+    ['Up-and-Down', r.upDown != null && r.upDownAttempts ? `${r.upDown}/${r.upDownAttempts} (${Math.round(r.upDown/r.upDownAttempts*100)}%)` : null],
+    ['Sand Saves', r.sand != null && r.sandAttempts ? `${r.sand}/${r.sandAttempts} (${Math.round(r.sand/r.sandAttempts*100)}%)` : null],
+    ['Penalties', r.penalties],
+    ['Avg Drive Distance', r.driveDist ? r.driveDist + ' yds' : null],
+    ['Course Rating / Slope', r.rating && r.slope ? `${r.rating} / ${r.slope}` : null],
+  ].filter(([,v]) => v != null);
+
+  if(stats.length) {
+    html += `<div class="card" style="margin-top:10px">
+      <div class="card-title" style="margin-bottom:12px">Round Stats</div>
+      ${stats.map(([l,v]) => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px">
+        <span style="color:var(--muted)">${l}</span>
+        <span style="font-family:'DM Mono',monospace;color:var(--white)">${v}</span>
+      </div>`).join('')}
+    </div>`;
+  }
+
+  if(r.notes) {
+    html += `<div class="card" style="margin-top:10px">
+      <div class="card-title" style="margin-bottom:8px">Notes</div>
+      <div style="font-size:13px;color:var(--text);line-height:1.6">${r.notes}</div>
+    </div>`;
+  }
+
+  html += `<div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+    <button class="btn btn-secondary" onclick="editRound('${r.id}')">✏️ Edit Round</button>
+    <button class="btn btn-danger" onclick="deleteRound('${r.id}')">🗑 Delete</button>
+  </div>`;
+
+  document.getElementById('viewRoundContent').innerHTML = html;
+  document.getElementById('viewRoundModal').classList.add('open');
+}
+
+function editRound(id) {
+  const rounds = loadData();
+  const r = rounds.find(x => x.id === id);
+  if(!r) return;
+  closeModal('viewRoundModal');
+
+  document.getElementById('modalTitle').textContent = 'EDIT ROUND';
+  document.getElementById('editRoundId').value = r.id;
+
+  document.getElementById('rTournament').value = r.tournament || '';
+  document.getElementById('rDate').value = r.date || '';
+  document.getElementById('rRound').value = r.roundNum || '1';
+  document.getElementById('rHoles').value = r.holes || '18';
+  document.getElementById('rTee').value = r.tee || 'Blue';
+  document.getElementById('rRating').value = r.rating || '';
+  document.getElementById('rSlope').value = r.slope || '';
+  document.getElementById('rWeather').value = r.weather || 'Sunny';
+  document.getElementById('rFairways').value = r.fairways ?? '';
+  document.getElementById('rFairwaysPoss').value = r.fairwaysPoss ?? '';
+  document.getElementById('rGIR').value = r.gir ?? '';
+  document.getElementById('rGIRPoss').value = r.girPoss ?? '';
+  document.getElementById('rPutts').value = r.putts ?? '';
+  document.getElementById('r3Putts').value = r.threePutts ?? '';
+  document.getElementById('rUD').value = r.upDown ?? '';
+  document.getElementById('rUDAttempts').value = r.upDownAttempts ?? '';
+  document.getElementById('rSand').value = r.sand ?? '';
+  document.getElementById('rSandAttempts').value = r.sandAttempts ?? '';
+  document.getElementById('rPenalties').value = r.penalties ?? '';
+  document.getElementById('rDriveDist').value = r.driveDist ?? '';
+  document.getElementById('rNotes').value = r.notes || '';
+
+  updateHoleInputs();
+
+  // Fill scorecard
+  if(r.scorecard) {
+    r.scorecard.forEach(h => {
+      const parEl = document.getElementById('par_' + h.hole);
+      const scoreEl = document.getElementById('score_' + h.hole);
+      if(parEl) parEl.value = h.par || 4;
+      if(scoreEl) { scoreEl.value = h.score || ''; colorHoleInput(scoreEl, h.hole); }
+    });
+  }
+
+  document.getElementById('addRoundModal').classList.add('open');
+}
+
+function deleteRound(id) {
+  if(!confirm('Delete this round? This cannot be undone.')) return;
+  let rounds = loadData();
+  rounds = rounds.filter(r => r.id !== id);
+  saveData(rounds);
+  closeModal('viewRoundModal');
+  toast('🗑 Round deleted');
+  renderView(currentView);
+}
+
+// ==================== ANALYSIS ====================
+function renderAnalysis() {
+  const rounds = loadData();
+  const s = calcStats(rounds);
+  const el = document.getElementById('analysisContent');
+
+  if(!rounds.length || !s) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📈</div><div class="empty-text">Log some rounds to see analysis</div></div>`;
+    return;
+  }
+
+  // Build strength/weakness matrix
+  const areas = [];
+
+  if(s.girPct != null) {
+    const benchmark = 55;
+    areas.push({ name: 'Greens in Regulation', val: s.girPct, unit: '%', benchmark, higher: true, fmt: v => fmt(v,1)+'%', weight: 3 });
+  }
+  if(s.fwPct != null) {
+    const benchmark = 55;
+    areas.push({ name: 'Fairways Hit', val: s.fwPct, unit: '%', benchmark, higher: true, fmt: v => fmt(v,1)+'%', weight: 2 });
+  }
+  if(s.avgPutts != null) {
+    const holeCount = rounds[0]?.holes === '9' || rounds[0]?.holes === '9back' ? 9 : 18;
+    const benchmark = holeCount === 9 ? 16 : 32;
+    areas.push({ name: 'Avg Putts per Round', val: s.avgPutts, unit: '', benchmark, higher: false, fmt: v => fmt(v,1), weight: 3 });
+  }
+  if(s.avg3Putts != null) {
+    areas.push({ name: '3-Putts per Round', val: s.avg3Putts, unit: '', benchmark: 1.5, higher: false, fmt: v => fmt(v,1), weight: 2 });
+  }
+  if(s.udPct != null) {
+    areas.push({ name: 'Up-and-Down %', val: s.udPct, unit: '%', benchmark: 50, higher: true, fmt: v => fmt(v,1)+'%', weight: 2 });
+  }
+  if(s.sandPct != null) {
+    areas.push({ name: 'Sand Save %', val: s.sandPct, unit: '%', benchmark: 45, higher: true, fmt: v => fmt(v,1)+'%', weight: 1 });
+  }
+  if(s.avgPenalties != null) {
+    areas.push({ name: 'Penalties per Round', val: s.avgPenalties, unit: '', benchmark: 0.5, higher: false, fmt: v => fmt(v,1), weight: 2 });
+  }
+  if(s.avgDrive != null) {
+    areas.push({ name: 'Avg Drive Distance', val: s.avgDrive, unit: 'yds', benchmark: 250, higher: true, fmt: v => Math.round(v)+'yds', weight: 1 });
+  }
+
+  const scored = areas.map(a => ({
+    ...a,
+    delta: a.higher ? a.val - a.benchmark : a.benchmark - a.val,
+    score: a.higher ? (a.val / a.benchmark - 1) * 100 : (a.benchmark / Math.max(a.val, 0.1) - 1) * 100
+  })).sort((a,b) => b.score - a.score);
+
+  const strengths = scored.filter(a => a.score >= 0).slice(0,4);
+  const weaknesses = scored.filter(a => a.score < 0).sort((a,b) => a.score - b.score).slice(0,4);
+
+  let html = `<div class="section-title">Performance Overview</div>`;
+
+  // Overall stat cards
+  html += `<div class="stat-grid" style="grid-template-columns:repeat(auto-fit,minmax(100px,1fr))">
+    <div class="stat-card"><div class="stat-value small">${s.girPct != null ? fmt(s.girPct,0)+'%' : '—'}</div><div class="stat-label">GIR</div></div>
+    <div class="stat-card"><div class="stat-value small">${s.fwPct != null ? fmt(s.fwPct,0)+'%' : '—'}</div><div class="stat-label">Fairways</div></div>
+    <div class="stat-card blue"><div class="stat-value small">${fmt(s.avgPutts,1)}</div><div class="stat-label">Avg Putts</div></div>
+    <div class="stat-card"><div class="stat-value small">${s.udPct != null ? fmt(s.udPct,0)+'%' : '—'}</div><div class="stat-label">Up & Down</div></div>
+    <div class="stat-card gold"><div class="stat-value small">${s.avgDrive ? Math.round(s.avgDrive)+'y' : '—'}</div><div class="stat-label">Drive</div></div>
+    <div class="stat-card ${s.avgPenalties > 1 ? 'red' : ''}"><div class="stat-value small">${fmt(s.avgPenalties,1)}</div><div class="stat-label">Penalties</div></div>
+  </div>`;
+
+  // Strengths & Weaknesses
+  if(scored.length >= 2) {
+    html += `<div class="section-title">Strengths vs Weaknesses</div>
+    <div class="sw-grid">
+      <div class="sw-card">
+        <div class="sw-title strong">💪 Strengths</div>
+        ${strengths.length ? strengths.map(a => `<div class="sw-item">
+          <span class="sw-item-label">${a.name}</span>
+          <span class="sw-item-val good">${a.fmt(a.val)}</span>
+        </div>`).join('') : '<div style="color:var(--muted);font-size:13px">Not enough data</div>'}
+      </div>
+      <div class="sw-card">
+        <div class="sw-title weak">⚠️ Needs Work</div>
+        ${weaknesses.length ? weaknesses.map(a => `<div class="sw-item">
+          <span class="sw-item-label">${a.name}</span>
+          <span class="sw-item-val bad">${a.fmt(a.val)}</span>
+        </div>`).join('') : '<div style="color:var(--muted);font-size:13px">All areas on track!</div>'}
+      </div>
+    </div>`;
+  }
+
+  // Performance bars with benchmarks
+  if(areas.length) {
+    html += `<div class="section-title">Stats vs Benchmark</div><div class="card">`;
+    areas.forEach(a => {
+      const pct = Math.min(100, a.higher ? (a.val / (a.benchmark * 1.5)) * 100 : ((a.benchmark * 2 - a.val) / (a.benchmark * 2)) * 100);
+      const isGood = a.higher ? a.val >= a.benchmark : a.val <= a.benchmark;
+      const color = isGood ? 'var(--green-bright)' : 'var(--red)';
+      html += `<div class="perf-row">
+        <span class="perf-label">${a.name}</span>
+        <div class="perf-bar-bg"><div class="perf-bar" style="width:${Math.max(3,pct)}%;background:${color}"></div></div>
+        <span class="perf-val" style="color:${isGood ? 'var(--green-bright)' : 'var(--red)'}">${a.fmt(a.val)}</span>
+      </div>`;
+    });
+    html += `<div style="font-size:11px;color:var(--muted);margin-top:8px">Benchmarks based on amateur averages</div></div>`;
+  }
+
+  // Scoring distribution
+  if(s.totalHoles > 0) {
+    const pct = n => (n/s.totalHoles*100).toFixed(1);
+    html += `<div class="section-title">Scoring Distribution</div><div class="card">
+      <div class="dist-bar"><span class="dist-label" style="color:var(--gold)">Eagle+</span><div class="perf-bar-bg"><div class="dist-fill" style="width:${pct(s.eagles)}%;background:var(--gold)"></div></div><span class="dist-count">${s.eagles} (${pct(s.eagles)}%)</span></div>
+      <div class="dist-bar"><span class="dist-label" style="color:var(--green-bright)">Birdie</span><div class="perf-bar-bg"><div class="dist-fill" style="width:${pct(s.birdies)}%;background:var(--green-bright)"></div></div><span class="dist-count">${s.birdies} (${pct(s.birdies)}%)</span></div>
+      <div class="dist-bar"><span class="dist-label" style="color:var(--text)">Par</span><div class="perf-bar-bg"><div class="dist-fill" style="width:${pct(s.pars)}%;background:var(--muted)"></div></div><span class="dist-count">${s.pars} (${pct(s.pars)}%)</span></div>
+      <div class="dist-bar"><span class="dist-label" style="color:var(--red)">Bogey</span><div class="perf-bar-bg"><div class="dist-fill" style="width:${pct(s.bogeys)}%;background:var(--red)"></div></div><span class="dist-count">${s.bogeys} (${pct(s.bogeys)}%)</span></div>
+      <div class="dist-bar"><span class="dist-label" style="color:#ff8080">Double+</span><div class="perf-bar-bg"><div class="dist-fill" style="width:${pct(s.doubles+s.worse)}%;background:#cc2222"></div></div><span class="dist-count">${s.doubles+s.worse} (${pct(s.doubles+s.worse)}%)</span></div>
+    </div>`;
+  }
+
+  // Improvement focus
+  html += `<div class="section-title">🎯 Improvement Focus</div><div class="card">
+    <div style="font-size:13px;line-height:1.8;color:var(--text)">`;
+
+  const tips = [];
+  if(s.girPct != null && s.girPct < 40) tips.push('🏌️ <strong>Ball-striking</strong> is your biggest opportunity — GIR under 40% suggests approach play needs work. Focus on iron consistency and yardage gapping.');
+  if(s.fwPct != null && s.fwPct < 45) tips.push('🎯 <strong>Driving accuracy</strong> is costing you strokes. Consider choking down or hitting 3-wood on tight holes.');
+  if(s.avgPutts != null && s.avgPutts > 33) tips.push('⛳ <strong>Putting</strong> is your fastest path to lower scores. Focus on lag putting to eliminate 3-putts.');
+  if(s.avg3Putts != null && s.avg3Putts > 2) tips.push('📏 <strong>3-putts are a major leak</strong>. Work on speed control from 20-40 feet.');
+  if(s.udPct != null && s.udPct < 40) tips.push('🪄 <strong>Short game around greens</strong> needs attention. Up-and-down percentage under 40% means improving chipping and pitching will save multiple shots per round.');
+  if(s.sandPct != null && s.sandPct < 35) tips.push('🏖️ <strong>Bunker play</strong> is below average. Practice the explosion shot to build confidence in sand.');
+  if(s.avgPenalties != null && s.avgPenalties > 1.5) tips.push('⚠️ <strong>Penalties</strong> are adding up. Course management — laying up more, knowing your misses — can eliminate these quickly.');
+
+  if(tips.length === 0) tips.push('✅ Your stats are solid across the board! Keep logging rounds to spot trends and fine-tune your game.');
+
+  html += tips.join('<br><br>');
+  html += `</div></div>`;
+
+  // Score trend
+  const withScore = rounds.filter(r => r.totalScore && r.totalPar).slice(0, 10).reverse();
+  if(withScore.length >= 3) {
+    html += `<div class="section-title">Score Trend (Last ${withScore.length} Rounds)</div><div class="card">
+      <div style="display:flex;align-items:flex-end;gap:4px;height:80px;padding:0 4px">`;
+    const scores = withScore.map(r => r.totalScore - r.totalPar);
+    const minS = Math.min(...scores);
+    const maxS = Math.max(...scores);
+    const range = Math.max(maxS - minS, 1);
+    scores.forEach((s, i) => {
+      const h = Math.max(10, ((maxS - s) / range) * 70 + 10);
+      const color = s <= 0 ? 'var(--green-bright)' : s <= 5 ? 'var(--gold)' : 'var(--red)';
+      html += `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:${color}">${fmtToPar(s)}</div>
+        <div style="width:100%;height:${h}px;background:${color};border-radius:3px 3px 0 0;opacity:0.8"></div>
+      </div>`;
+    });
+    html += `</div>
+      <div style="display:flex;justify-content:space-between;margin-top:4px">
+        <span style="font-size:10px;color:var(--muted)">Oldest</span>
+        <span style="font-size:10px;color:var(--muted)">Most Recent</span>
+      </div>
+    </div>`;
+  }
+
+  el.innerHTML = html;
+}
+
+// ==================== SETTINGS ====================
+function loadSettingsForm() {
+  const s = loadSettings();
+  document.getElementById('settingName').value = s.name || '';
+  document.getElementById('settingHandicap').value = s.handicap || '';
+  document.getElementById('settingCourse').value = s.course || '';
+  document.getElementById('settingHoles').value = s.defaultHoles || '18';
+}
+
+function saveSettings() {
+  const s = {
+    name: document.getElementById('settingName').value,
+    handicap: document.getElementById('settingHandicap').value,
+    course: document.getElementById('settingCourse').value,
+    defaultHoles: document.getElementById('settingHoles').value
+  };
+  saveSettingsData(s);
+  const hBadge = document.getElementById('handicapBadge');
+  if(s.handicap) {
+    hBadge.textContent = 'HCP ' + s.handicap;
+    hBadge.style.display = '';
+  } else {
+    hBadge.style.display = 'none';
+  }
+  toast('✅ Settings saved!');
+}
+
+// ==================== DATA IMPORT/EXPORT ====================
+function exportData() {
+  const rounds = loadData();
+  const settings = loadSettings();
+  const data = { rounds, settings, exportDate: new Date().toISOString(), version: 2 };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'golf_stats_' + new Date().toISOString().split('T')[0] + '.json';
+  a.click();
+  toast('📤 Data exported!');
+}
+
+function importFileClick() {
+  document.getElementById('importFile').click();
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if(data.rounds) {
+        saveData(data.rounds);
+        if(data.settings) saveSettingsData(data.settings);
+        toast(`✅ Imported ${data.rounds.length} rounds!`);
+        renderView(currentView);
+        loadSettingsForm();
+      } else {
+        toast('⚠️ Invalid file format');
+      }
+    } catch(err) {
+      toast('⚠️ Error reading file');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function confirmClearData() {
+  if(confirm('Clear ALL round data? This cannot be undone!')) {
+    saveData([]);
+    toast('🗑 All data cleared');
+    renderView(currentView);
+  }
+}
+
+// ==================== INIT ====================
+document.addEventListener('DOMContentLoaded', () => {
+  const s = loadSettings();
+  if(s.handicap) {
+    const hBadge = document.getElementById('handicapBadge');
+    hBadge.textContent = 'HCP ' + s.handicap;
+    hBadge.style.display = '';
+  }
+  renderDashboard();
+  updateHoleInputs();
+
+  // Set today's date
+  document.getElementById('rDate').value = new Date().toISOString().split('T')[0];
+
+  // Close modal on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+      if(e.target === overlay) overlay.classList.remove('open');
+    });
+  });
+});
+</script>
+</body>
+</html>
